@@ -1,0 +1,2 @@
+<script>import {page} from '$app/stores';import {zh} from '$lib/stores.js';import Icon from '$lib/components/Icon.svelte';</script>
+<svelte:head><title>{$page.status} — DENIM CO.</title></svelte:head><section class="container empty-state error-page"><span class="eyebrow">{$page.status}</span><h1>{$zh?'这根线，暂时没有织到这里。':'A loose thread.'}</h1><p>{$zh?'这个页面不存在，或暂时无法打开。':'This page could not be found or is temporarily unavailable.'}</p><a class="button dark" href="/products/">{$zh?'探索面料':'Explore the fabrics'}<Icon/></a></section>
