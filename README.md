@@ -53,7 +53,7 @@ npm test
 
 ## Vercel 部署
 
-仓库根目录应包含本文件、package.json 和 vercel.json。导入 GitHub 仓库，框架选 SvelteKit；构建命令 `npm run build`，输出目录 `build`（vercel.json 已配置）。不需要环境变量。部署后确认 Deployment Protection 不要求访问者登录，才能把网址分享给外部访客。
+仓库根目录应包含本文件、package.json 和 vercel.json。导入 GitHub 仓库，框架选 SvelteKit；构建命令 `npm run build`，输出目录保持框架默认值，不要手动填写 `build`。本地构建输出 `build`；Vercel 环境下适配器自动生成 `.vercel/output`。不需要环境变量。部署后确认 Deployment Protection 不要求访问者登录，才能把网址分享给外部访客。
 
 也可以在已授权的本地终端运行：
 
