@@ -2,14 +2,15 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {chromium} from 'playwright';
 import {products} from '../src/lib/products.js';
-const server=spawn('npm',['run','preview','--','--port','4173'],{stdio:'pipe'});
-let logs='';server.stderr.on('data',x=>logs+=x);server.stdout.on('data',x=>logs+=x);
-const base='http://127.0.0.1:4173';let browser;
+const remote=process.env.SITE_URL;
+const server=remote?null:spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4173'],{stdio:'pipe'});
+let logs='';server?.stderr.on('data',x=>logs+=x);server?.stdout.on('data',x=>logs+=x);
+const base=(remote||'http://127.0.0.1:4173').replace(/\/$/,'');let browser;
 let assertions=0;function check(value,message){assert.ok(value,message);assertions++;}
 try{
- let ready=false;for(let i=0;i<80;i++){try{const r=await fetch(base);if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,250));}assert.ok(ready,logs);
- browser=await chromium.launch({headless:true});const context=await browser.newContext();const page=await context.newPage();const errors=[];const outbound=[];
- page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if(!r.url().startsWith(base)||r.method()!=='GET')outbound.push(r.url())});
+ let ready=false;for(let i=0;i<(remote?120:80);i++){try{const r=await fetch(base);if(r.ok&&(!remote||(await r.text()).includes('data-photo-id'))){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,remote?1000:250));}assert.ok(ready,logs);
+ browser=await chromium.launch({headless:true});const context=await browser.newContext();const page=await context.newPage();const errors=[];const outbound=[];page.setDefaultTimeout(15000);
+ page.on('pageerror',e=>errors.push(String(e)));page.on('request',r=>{if((!r.url().startsWith(base)&&!(r.url().startsWith('https://images.pexels.com/')&&r.resourceType()==='image'))||r.method()!=='GET')outbound.push(r.url())});
  for(const width of [1440,834,390]){
   await page.setViewportSize({width,height:950});await page.goto(base);await page.getByRole('heading',{level:1}).waitFor();
   check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Home overflows at ${width}`);
@@ -39,6 +40,8 @@ try{
  }
  for(const p of products){await page.goto(base+'/products/'+p.slug+'/');await page.getByRole('heading',{name:p.name[0],exact:true}).waitFor();check(true,'Deep link '+p.slug)}
  await page.goto(base+'/products/heritage-indigo/');await page.getByRole('button',{name:'Texture detail'}).click();check(await page.locator('.detail-image').evaluate(el=>el.classList.contains('close-up')),'Texture toggle');await page.getByRole('button',{name:'Request a swatch'}).click();await page.waitForURL('**/inquiry/?type=sample');check(await page.getByRole('radio',{name:'Request swatches',exact:true}).isChecked(),'Detail sample flow');
+ await page.goto(base);for(const img of await page.locator('.editorial-photo').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());check(await img.getAttribute('data-fallback')==='false','Reference photo loads without fallback');check(await img.evaluate(el=>el.naturalWidth>0),'Loaded photo has real pixels')}
+ await page.goto(base+'/about/');for(const img of await page.locator('.editorial-photo').all()){await img.scrollIntoViewIfNeeded();await img.evaluate(el=>el.decode());check(await img.getAttribute('data-fallback')==='false','About reference photo loads')}
  check(errors.length===0,'Browser errors: '+errors.join('\n'));check(outbound.length===0,'Unexpected outbound or non-GET requests: '+outbound.join('\n'));
  console.log(`Browser validation passed: ${assertions} assertions; desktop, tablet and mobile; no runtime errors or outbound form requests.`);
-}finally{if(browser)await browser.close();server.kill('SIGTERM')}
+}finally{if(browser)await browser.close();server?.kill('SIGTERM')}

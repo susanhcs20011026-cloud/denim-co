@@ -22,13 +22,13 @@ npm run dev
 - 样品申请与报价咨询两种模式，支持从详情页跳转至样品申请。
 - 询价与联系表单必填校验、邮箱格式校验、演示确认、重新填写。
 - 桌面、平板与手机断点适配；手机折叠菜单；键盘焦点、跳至正文、状态提示及减少动效设置。
-- 本地 SVG 面料纹理与织造示意图，不依赖第三方图片服务。
+- 产品保留本地 SVG 演示纹理；首页与关于页面使用 Pexels 牛仔参考摄影，并保留本地示意图作为加载失败备用。
 
 ## 明确的演示边界
 
-DENIM CO. 是临时品牌。全部产品参数、起订量、工厂流程与图像均为演示；SVG 图像不是实物或厂房照片。没有声明真实产能、设备、认证、公司历史、客户、地址或交期。再生成分产品不代表已获可持续认证。
+DENIM CO. 是临时品牌。全部产品参数、起订量及工厂流程均为演示；SVG 图像不是实物或厂房照片。Pexels 照片为参考素材，不代表本厂产品、库存或实际厂房。没有声明真实产能、设备、认证、公司历史、客户、地址或交期。再生成分产品不代表已获可持续认证。
 
-表单没有后端，也不调用邮件、CRM、支付、样品发货或分析服务。提交只在页面显示模拟确认；模拟编号不是正式询盘编号。姓名、邮箱、公司及留言不会保存到 localStorage 或上传。只有语言偏好与产品清单保存在浏览器。
+表单没有后端，也不调用邮件、CRM、支付、样品发货或分析服务。参考图片通过 Pexels 图片 CDN 加载，使用 no-referrer；这些图片请求不包含表单信息。提交只在页面显示模拟确认；模拟编号不是正式询盘编号。姓名、邮箱、公司及留言不会保存到 localStorage 或上传。只有语言偏好与产品清单保存在浏览器。
 
 ## 检查
 
@@ -79,6 +79,16 @@ npx vercel --prod
 - `src/lib/stores.js`: language, inquiry list and browser persistence.
 - `src/lib/components/`: shared product cards and SVG icons.
 - `src/app.css`: Tailwind import, design tokens, responsive layout and interactions.
-- `static/images/`: locally generated illustrative SVG assets.
+- `static/images/`: locally generated illustrative SVG assets and fallbacks.
+- `src/lib/photographs.js`: reference photo URLs, authors and source pages.
 - `tests/`: data, shortlist and production-output checks.
 - `.github/workflows/check.yml`: build and validation in GitHub Actions.
+
+## Reference photography
+
+All photographs are reference stock images, not DENIM CO. product photography.
+
+- Antoni Shkraba, denim folds: https://www.pexels.com/photo/blue-denim-textile-in-close-photography-6843240/
+- Antoni Shkraba, denim seam: https://www.pexels.com/photo/blue-denim-fabric-with-seam-in-close-up-photography-6843232/
+- Viktorya Sergeeva, stacked denim: https://www.pexels.com/photo/denim-textile-in-stacks-10133275/
+- License: https://www.pexels.com/license/

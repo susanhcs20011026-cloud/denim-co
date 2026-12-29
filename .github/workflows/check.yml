@@ -19,3 +19,7 @@ jobs:
       - run: npm install --no-save --no-audit --no-fund playwright@1.64.0
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser.mjs
+      - name: Verify public production website
+        run: node tests/browser.mjs
+        env:
+          SITE_URL: https://denim-co-mu.vercel.app
